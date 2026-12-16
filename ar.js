@@ -11,7 +11,7 @@
      4. requestAnimationFrame  -> runs tracking + drawing about 30 times a second
 
    How the tracking works (same idea as ARKit / ARCore *image tracking*):
-     a. Each frame is shrunk to 240 px wide and every pixel is tested for the
+     a. Each frame is shrunk to 480 px wide and every pixel is tested for the
         magenta colour of the 4 corner markers on the printed machine sheet.
      b. Connected-component labelling groups magenta pixels into blobs and the
         4 biggest round blobs are taken as the corners (top-left, top-right,
@@ -45,9 +45,9 @@ const CGAR = (() => {
       tray: [260, 1060, 740, 1230]
     }
   };
-  const WORK_W = 240;            // width of the frame used for detection
+  const WORK_W = 480;            // width of the frame used for detection
   const LOST_MS = 800;           // markers missing this long = lost
-  const FOUND_FRAMES = 6;        // markers seen this many frames in a row = found
+  const FOUND_FRAMES = 3;        // markers seen this many frames in a row = found
 
   let video = null, overlay = null, octx = null, work = null, wctx = null;
   let stream = null, raf = 0, running = false;
@@ -87,7 +87,7 @@ const CGAR = (() => {
   function stop() {
     running = false; cancelAnimationFrame(raf);
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-    if (video) { video.srcObject = null; video.remove(); overlay.remove(); }
+    if (video) { video.srcObject = null; const label = video.parentElement?.querySelector('.ar-marker-status'); if (label) label.remove(); video.remove(); overlay.remove(); }
     quad = null; H = null; state = 'off'; target = null; handlers = {};
     report(true);
   }
@@ -104,7 +104,7 @@ const CGAR = (() => {
     for (let i = 0, j = 0; i < N; i++, j += 4) {
       const r = px[j], g = px[j + 1], b = px[j + 2];
       // magenta: strong red + strong blue, weak green
-      if (r > 95 && b > 75 && r - g > 50 && b - g > 32 && g < 0.72 * Math.min(r, b)) mask[i] = 1;
+      if (r > 85 && b > 65 && r - g > 35 && b - g > 25 && g < 0.80 * Math.min(r, b)) mask[i] = 1;
     }
     // connected-component labelling (flood fill with an explicit stack)
     const blobs = [], stack = new Int32Array(N);
@@ -124,7 +124,7 @@ const CGAR = (() => {
       const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
       // keep round-ish solid blobs only (a dot fills ~78% of its box)
       const fill = n / (bw * bh);                                  // a round dot fills ~78% of its box, a rectangle ~100%
-      if (n >= 6 && fill > 0.58 && (fill < 0.93 || n < 30) && bw / bh < 2.2 && bh / bw < 2.2) blobs.push({ n, x: sx / n, y: sy / n });
+      if (n >= 6 && fill > 0.48 && bw / bh < 2.2 && bh / bw < 2.2) blobs.push({ n, x: sx / n, y: sy / n });
     }
     lastBlobs = blobs.length; api.blobs = blobs;
     if (blobs.length < 4) return null;
@@ -147,12 +147,12 @@ const CGAR = (() => {
     }
     // must look like the sheet: big enough, portrait-ish, dots the right size for the sheet
     const area = Math.abs(polyArea(pts));
-    if (area < vw * vh * 0.03) return null;
+    if (area < vw * vh * 0.015) return null;
     const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
     const wide = (d(pts[0], pts[1]) + d(pts[3], pts[2])) / 2, tall = (d(pts[0], pts[3]) + d(pts[1], pts[2])) / 2;
-    if (wide / tall < 0.35 || wide / tall > 1.15) return null;
+    if (wide / tall < 0.25 || wide / tall > 1.4) return null;
     const dot = 2 * Math.sqrt(four.reduce((s, b) => s + b.n, 0) / 4 / Math.PI) * vw / W;   // average dot diameter
-    if (dot / wide < 0.04 || dot / wide > 0.28) return null;
+    if (dot / wide < 0.025 || dot / wide > 0.32) return null;
     return pts;
   }
   const polyArea = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
@@ -276,6 +276,12 @@ const CGAR = (() => {
 
   /* ---------- status line for the presenter panel ---------- */
   function report(off) {
+    const host = video && video.parentElement;
+    if (host && !off && state !== 'off') {
+      let label = host.querySelector('.ar-marker-status');
+      if (!label) { label = document.createElement('div'); label.className = 'ar-marker-status'; label.style.cssText = 'position:absolute;top:8px;left:8px;z-index:10;background:#123822;color:white;padding:5px 9px;border-radius:8px;font: bold 13px system-ui;pointer-events:none'; host.appendChild(label); }
+      label.textContent = 'Markers: ' + Math.min(lastBlobs,4) + '/4 · ' + state;
+    }
     if (!api.onStatus) return;
     if (off || state === 'off') return api.onStatus('Camera off');
     const v = video && video.videoWidth ? `${video.videoWidth}×${video.videoHeight}` : '…';
