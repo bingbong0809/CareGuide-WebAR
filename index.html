@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CareGuide — A2 Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage">
+  <div id="phone">
+    <div id="frame">
+      <div id="statusbar"><span id="sbTime">9:41</span><span class="notch"></span>
+        <span class="sb-right"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#13211F"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#13211F"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#13211F"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#13211F"/></svg>
+        <svg width="26" height="13" viewBox="0 0 26 13"><rect x="1" y="1" width="21" height="11" rx="3" fill="none" stroke="#13211F" stroke-width="1.6"/><rect x="3" y="3" width="15" height="7" rx="1.5" fill="#13211F"/><rect x="23" y="4.5" width="2" height="4" rx="1" fill="#13211F"/></svg></span>
+      </div>
+      <div id="screen"></div>
+      <div id="abar"></div>
+      <div id="lock"></div>
+    </div>
+  </div>
+  <aside id="presenter" aria-label="Demo controls (not part of the app)">
+    <h3>Demo controls</h3>
+    <p>For presenting only — not part of the app. Simulates things that would happen in real life.</p>
+    <div class="pgroup">Start</div>
+    <button data-p="restart">↺ Restart from Welcome</button>
+    <button data-p="home">⌂ Skip to Home</button>
+    <div class="pgroup">Simulate events</div>
+    <button data-p="ai">🎙 Say "Make the words bigger"</button>
+    <button data-p="med">🔔 Medicine reminder pops up</button>
+    <button data-p="lost">📷 AR: camera loses the machine</button>
+    <button data-p="wrong">🧭 Map: take a wrong turn</button>
+    <div class="pgroup">CareGuide hears a language</div>
+    <p style="margin:0 0 4px">On any page after setup. If it isn't ticked yet, CareGuide adds it.</p>
+    <div class="prow"><button data-p="det-hok">Hokkien</button><button data-p="det-yue">Cantonese</button><button data-p="det-hak">Hakka</button></div>
+    <div class="prow"><button data-p="det-ta">Tamil</button><button data-p="det-ms-kel">Kelantan</button><button data-p="det-zh">Mandarin</button></div>
+    <div class="pgroup">Text size</div>
+    <div class="prow"><button data-p="normal">Normal</button><button data-p="large">Large</button><button data-p="xl">XL</button></div>
+    <div class="pgroup">Tips</div>
+    <p style="margin:0">Hold the talk button to "speak" (Chrome uses your real microphone if allowed). Every Read Aloud really speaks.</p>
+  </aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
