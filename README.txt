@@ -1,7 +1,4 @@
-CareGuide WebAR — Windows + iPhone
-1. Compile ticket-target.png at https://hiukim.github.io/mind-ar-js-doc/tools/compile/ and save the output as targets.mind in this folder. The compiled file is not included.
-2. Upload all files to an HTTPS static host (e.g. GitHub Pages). Do not upload private data. Open index.html on iPhone Safari.
-3. Home > Help with a Machine > Try live AR camera (training demo). Or open webar.html directly.
-4. Display ticket-target.png on PC or print it. Start camera and allow access. If targets.mind is not hosted, transfer the compiled file to iPhone Files and select it before starting.
-5. Point camera at image, move phone, check highlight stays on target. Next/Back changes highlight; Read aloud speaks. Stop camera when finished.
-Speech recognition remains browser-dependent; use Chrome on PC for speech input testing. Existing simulated AR and other services remain unchanged. This is image tracking, not ARKit or automatic recognition of arbitrary machines. Internet required for CDN libraries. No live device testing performed.
+CareGuide A2 Live AR
+Upload extracted files to the root of your existing GitHub Pages repository. Never upload a Gemini API key. AI answers use fallback without a key; AR and browser speech do not need Gemini.
+Open the HTTPS site on iPhone Safari. Complete setup, choose Help with a Machine, choose a station, Start live AR camera, grant permission. Show the supplied PNG on PC or print PDF in colour. Keep all four pink dots visible, upright. Tap Next to move the highlight. Read Aloud uses browser speech. Speech recognition depends on browser support. Practice mode is available.
+This is custom marker-based WebAR (Canvas and MediaDevices), not MindAR or ARKit. No .mind file needed. Only the supplied training target is supported.
